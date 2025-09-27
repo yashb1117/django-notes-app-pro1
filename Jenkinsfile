@@ -14,16 +14,21 @@ pipeline {
                 sh "docker build -t my-note-app ."
             }
         }
-        stage("Push to Docker Hub"){
-            steps {
-                echo "Pushing the image to docker hub"
-                withCredentials([usernamePassword(credentialsId:"dockerHub",passwordVariable:"dockerHubPass",usernameVariable:"dockerHubUser")]){
-                sh "docker tag my-note-app ${env.dockerHubUser}/my-note-app:latest"
-                sh "docker login -u ${env.dockerHubUser} -p ${env.dockerHubPass}"
-                sh "docker push ${env.dockerHubUser}/my-note-app:latest"
-                }
-            }
+  stage("Pushing the image to Docker Hub") {
+    steps {
+        echo "Pushing image to Docker Hub"
+        withCredentials([
+            usernamePassword(
+                credentialsId: "dockerHub",
+                passwordVariable: "dockerhubpass",
+                usernameVariable: "dockerhubuser" )]) {
+            sh "docker login -u $dockerhubuser -p $dockerhubpass"
+            sh "docker tag my-note-app $dockerhubuser/my-note-app:latest"
+            sh "docker push $dockerhubuser/my-note-app:latest"
         }
+    }
+}
+
         stage("Deploy"){
             steps {
                 echo "Deploying the container"
